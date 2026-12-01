@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sửa' if category else 'Thêm' }} danh mục{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body p-4">
+        <h4 class="mb-4">{{ 'Sửa danh mục' if category else 'Thêm danh mục' }}</h4>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Tên danh mục <span class="text-danger">*</span></label>
+            <input class="form-control" name="name" required maxlength="100"
+                   value="{{ request.form.name if request.form else (category.name if category else '') }}">
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Mô tả</label>
+            <textarea class="form-control" name="description" rows="3" maxlength="255">{{ request.form.description if request.form else (category.description or '' if category else '') }}</textarea>
+          </div>
+          <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu</button>
+          <a class="btn btn-light" href="{{ url_for('category_list') }}">Hủy</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

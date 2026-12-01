@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}{% from "_macros.html" import field %}
+{% block title %}Danh mục sách{% endblock %}
+{% block content %}
+<h4 class="mb-3">Danh mục sách ({{ rows|length }})</h4>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Tên danh mục</th><th class="text-center">Số sách</th><th class="text-end">Thao tác</th></tr></thead>
+    {% for c, n in rows %}
+    <tr>
+      <td><a class="text-decoration-none fw-semibold" href="{{ url_for('admin.books', category_id=c.id) }}">{{ c.name }}</a></td>
+      <td class="text-center">{{ n }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.category_edit', id=c.id) }}">Sửa</a>
+        <form class="d-inline" method="post" action="{{ url_for('admin.category_delete', id=c.id) }}" onsubmit="return confirm('Xoá danh mục «{{ c.name }}»?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Xoá</button></form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="3" class="text-center text-muted py-4">Chưa có danh mục.</td></tr>{% endfor %}
+  </table></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h6>{{ 'Sửa danh mục' if editing else 'Thêm danh mục' }}</h6>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.name) }}
+      <button class="btn btn-primary">{{ 'Lưu' if editing else '+ Thêm' }}</button>
+      {% if editing %}<a class="btn btn-light" href="{{ url_for('admin.categories') }}">Huỷ</a>{% endif %}
+    </form>
+  </div></div></div>
+</div>
+{% endblock %}

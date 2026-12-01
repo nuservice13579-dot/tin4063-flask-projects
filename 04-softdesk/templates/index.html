@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang chủ · SoftDesk{% endblock %}
+
+{% block content %}
+<section class="hero-panel soft-panel p-4 p-md-5 mb-4 mb-lg-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="eyebrow"><i class="bi bi-stars me-2"></i>Không gian làm việc của bạn</span>
+            <h1 class="display-5 fw-bold mt-3 mb-3">Mọi thứ bạn cần,<br><span class="text-gradient">nhẹ nhàng hơn.</span></h1>
+            <p class="lead text-secondary mb-4">Chào mừng bạn đến với SoftDesk — một nơi gọn gàng để bắt đầu ngày mới và tập trung vào điều quan trọng.</p>
+            {% if session.get('user') %}
+                <a class="btn btn-primary-soft btn-lg" href="{{ url_for('profile') }}">Xem trang cá nhân <i class="bi bi-arrow-right ms-2"></i></a>
+            {% else %}
+                <a class="btn btn-primary-soft btn-lg" href="{{ url_for('login') }}">Bắt đầu ngay <i class="bi bi-arrow-right ms-2"></i></a>
+            {% endif %}
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-orb mx-auto">
+                <div class="hero-icon"><i class="bi bi-cloud-sun"></i></div>
+                <span class="floating-note note-one"><i class="bi bi-check2-circle"></i> Tập trung</span>
+                <span class="floating-note note-two"><i class="bi bi-heart-fill"></i> Cân bằng</span>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="row g-4">
+    <div class="col-md-4">
+        <a class="soft-panel feature-card h-100 p-4 text-decoration-none d-block" href="{{ url_for('calculator') }}">
+            <div class="feature-icon blue"><i class="bi bi-lightning-charge"></i></div>
+            <h2 class="h5 mt-4 text-dark">Máy tính nhanh</h2>
+            <p class="text-secondary mb-0">Thực hiện các phép cộng, trừ, nhân, chia đơn giản.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="soft-panel feature-card h-100 p-4 text-decoration-none d-block" href="{{ url_for('calc_grade') }}">
+            <div class="feature-icon purple"><i class="bi bi-shield-check"></i></div>
+            <h2 class="h5 mt-4 text-dark">Tính điểm học phần</h2>
+            <p class="text-secondary mb-0">Tính điểm tổng kết theo tỷ lệ 10% - 30% - 60%.</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="soft-panel feature-card h-100 p-4 text-decoration-none d-block" href="{{ url_for('calc_bmi') }}">
+            <div class="feature-icon green"><i class="bi bi-phone"></i></div>
+            <h2 class="h5 mt-4 text-dark">Tính chỉ số BMI</h2>
+            <p class="text-secondary mb-0">Theo dõi chỉ số cơ thể từ chiều cao và cân nặng.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

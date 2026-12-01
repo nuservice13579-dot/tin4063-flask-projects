@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4">Tổng quan</h3>
+
+<div class="row g-3 mb-4">
+  {% for label, value, icon, color in [
+    ('Danh mục', total_categories, 'bi-tags', '#3b82f6'),
+    ('Đầu sách', total_books, 'bi-journal-bookmark', '#10b981'),
+    ('Tổng số cuốn', total_quantity, 'bi-boxes', '#f59e0b'),
+    ('Giá trị kho', total_value|vnd, 'bi-cash-stack', '#ef4444')] %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card" style="background: {{ color }}">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><div class="small">{{ label }}</div><div class="fs-4 fw-bold">{{ value }}</div></div>
+        <i class="bi {{ icon }} icon"></i>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold border-0 pt-3">Số đầu sách theo danh mục</div>
+      <div class="card-body">
+        {% for cat, count in stats %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <a class="text-decoration-none" href="{{ url_for('book_list', category_id=cat.id) }}">{{ cat.name }}</a>
+              <span class="text-muted">{{ count }} sách</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+              <div class="progress-bar" style="width: {{ (count / max_count * 100)|round }}%"></div>
+            </div>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">Chưa có danh mục nào. <a href="{{ url_for('category_add') }}">Thêm danh mục</a></p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold border-0 pt-3 d-flex justify-content-between">
+        Sách mới thêm
+        <a href="{{ url_for('book_add') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Thêm sách</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for b in latest_books %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ b.title }}</div>
+              <small class="text-muted">{{ b.author }}</small>
+            </div>
+            <span class="badge text-bg-light">{{ b.category.name }}</span>
+          </li>
+        {% else %}
+          <li class="list-group-item text-muted">Chưa có sách nào.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

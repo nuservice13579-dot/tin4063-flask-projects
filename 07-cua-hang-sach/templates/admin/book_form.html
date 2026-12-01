@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}{% from "_macros.html" import field, cover %}
+{% block title %}{{ 'Sửa' if book else 'Thêm' }} sách{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('admin.books') }}">Sách</a> › {{ 'Sửa' if book else 'Thêm' }}</nav>
+<h4 class="mb-3">{{ 'Sửa sách: ' ~ book.title if book else 'Thêm sách' }}</h4>
+<div class="card" style="max-width:820px"><div class="card-body p-4">
+<form method="post" enctype="multipart/form-data" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row">
+    <div class="col-md-8">{{ field(form.title) }}</div>
+    <div class="col-md-4">{{ field(form.author) }}</div>
+    <div class="col-md-4">{{ field(form.category_id, cls="form-select") }}</div>
+    <div class="col-md-5">{{ field(form.publisher) }}</div>
+    <div class="col-md-3">{{ field(form.year) }}</div>
+    <div class="col-md-6">{{ field(form.price) }}</div>
+    <div class="col-md-6">{{ field(form.stock) }}</div>
+  </div>
+  {{ field(form.description, rows=4) }}
+  <div class="mb-3">
+    <label class="form-label">Ảnh bìa</label>
+    {% if book and book.image %}<div class="mb-2" style="width:110px"><div class="rounded overflow-hidden">{{ cover(book, 140) }}</div></div>{% endif %}
+    {{ form.image(class_="form-control" ~ (' is-invalid' if form.image.errors else ''), accept=".jpg,.jpeg,.png,.webp") }}
+    {% for e in form.image.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    <div class="form-text">JPG, PNG, WEBP · tối đa 2 MB{% if book %} · Không chọn: giữ ảnh cũ{% endif %}</div>
+  </div>
+  <button class="btn btn-primary">Lưu</button>
+  <a class="btn btn-light" href="{{ url_for('admin.books') }}">Huỷ</a>
+</form>
+</div></div>
+{% endblock %}

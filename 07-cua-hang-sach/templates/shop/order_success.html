@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Đặt hàng thành công{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+  <i class="bi bi-check-circle-fill text-success" style="font-size:3.5rem"></i>
+  <h3 class="mt-2">Đặt hàng thành công!</h3>
+  <p class="text-muted">Mã đơn hàng của bạn là <strong>#{{ order.id }}</strong>. Chúng tôi sẽ liên hệ qua số {{ order.phone }}.</p>
+</div>
+<div class="card mx-auto" style="max-width:680px"><div class="card-body">
+  <p class="mb-1"><strong>{{ order.customer_name }}</strong> · {{ order.address }}</p>
+  <p class="small text-muted">Thanh toán: {{ PAYMENTS[order.payment] }} · Trạng thái: {{ STATUS[order.status][0] }}</p>
+  <table class="table table-sm">
+    <thead><tr><th>Sách</th><th class="text-end">Đơn giá</th><th class="text-center">SL</th><th class="text-end">Thành tiền</th></tr></thead>
+    {% for it in order.items %}<tr><td>{{ it.book.title }}</td><td class="text-end">{{ it.unit_price|vnd }}</td><td class="text-center">{{ it.quantity }}</td><td class="text-end">{{ it.line_total|vnd }}</td></tr>{% endfor %}
+    <tr><td colspan="3" class="text-end">Phí giao hàng</td><td class="text-end">{{ order.shipping_fee|vnd if order.shipping_fee else 'Miễn phí' }}</td></tr>
+    <tr class="fw-bold"><td colspan="3" class="text-end">Tổng cộng</td><td class="text-end">{{ order.total|vnd }}</td></tr>
+  </table>
+  <a class="btn btn-primary" href="{{ url_for('shop.book_list') }}">Tiếp tục mua sách</a>
+</div></div>
+{% endblock %}

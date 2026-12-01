@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Tính Điểm Học Phần{% endblock %}
+
+{% block content %}
+    <h2>Bài 2: Tính Điểm Học Phần (10% - 30% - 60%)</h2>
+
+    <form action="{{ url_for('calc_grade') }}" method="POST">
+        <p>
+            <label>Điểm Chuyên Cần (10%):</label><br>
+            <input type="number" step="any" min="0" max="10" name="cc" value="{{ cc }}" required>
+        </p>
+
+        <p>
+            <label>Điểm Giữa Kỳ (30%):</label><br>
+            <input type="number" step="any" min="0" max="10" name="gk" value="{{ gk }}" required>
+        </p>
+
+        <p>
+            <label>Điểm Cuối Kỳ (60%):</label><br>
+            <input type="number" step="any" min="0" max="10" name="ck" value="{{ ck }}" required>
+        </p>
+
+        <p>
+            <button type="submit">Tính điểm tổng kết</button>
+        </p>
+    </form>
+
+    {% if result is not none %}
+        <p><b>Điểm Tổng Kết:</b> {{ result }}</p>
+        <p><b>Xếp Loại Điểm Chữ:</b> Điểm {{ grade }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p><b>Lỗi:</b> {{ error }}</p>
+    {% endif %}
+{% endblock %}

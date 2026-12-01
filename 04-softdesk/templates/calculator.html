@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Máy tính · SoftDesk{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="soft-panel p-4 p-md-5">
+            <div class="form-icon mb-3"><i class="bi bi-calculator"></i></div>
+            <h1 class="h3 fw-bold">Máy tính nhanh</h1>
+            <p class="text-secondary mb-4">Thực hiện phép tính cơ bản trong vài giây.</p>
+            <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5"><label class="form-label" for="a">Số thứ nhất</label><input class="form-control soft-input" id="a" type="number" step="any" name="a" value="{{ a }}" required></div>
+                    <div class="col-md-2"><label class="form-label" for="op">Phép tính</label><select class="form-select soft-input" id="op" name="op">{% for value, label in [('+', '+'), ('-', '−'), ('*', '×'), ('/', '÷')] %}<option value="{{ value }}" {% if op == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                    <div class="col-md-5"><label class="form-label" for="b">Số thứ hai</label><input class="form-control soft-input" id="b" type="number" step="any" name="b" value="{{ b }}" required></div>
+                </div>
+                <button class="btn btn-primary-soft mt-4" type="submit">Tính kết quả <i class="bi bi-arrow-right ms-2"></i></button>
+            </form>
+            {% if result is not none %}<div class="alert alert-success soft-alert mt-4 mb-0"><strong>Kết quả:</strong> {{ a }} {{ op }} {{ b }} = {{ result }}</div>{% endif %}
+            {% if error %}<div class="alert alert-danger soft-alert mt-4 mb-0">{{ error }}</div>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

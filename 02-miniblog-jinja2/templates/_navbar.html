@@ -1,0 +1,30 @@
+{% set menu = [
+    ("index", "Trang chủ"),
+    ("about", "Giới thiệu"),
+    ("search", "Tìm kiếm"),
+    ("contact", "Liên hệ")
+] %}
+<nav class="navbar navbar-expand-md navbar-dark bg-primary" aria-label="Menu chính">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="28">
+            {{ site_name }}
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                aria-controls="menu" aria-expanded="false" aria-label="Mở menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto">
+                {% for endpoint, label in menu %}
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.endpoint == endpoint %} active{% endif %}"
+                           href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>
+                            {{ label }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</nav>

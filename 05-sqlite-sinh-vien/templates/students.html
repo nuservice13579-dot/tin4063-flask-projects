@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Danh sách sinh viên · SoftDesk{% endblock %}
+
+{% block content %}
+<div class="soft-panel p-4 p-md-5">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="eyebrow">Quản lý dữ liệu</span>
+            <h1 class="h3 fw-bold mt-2 mb-1">Danh sách sinh viên</h1>
+            <p class="text-secondary mb-0">Tổng số: {{ students|length }} sinh viên</p>
+        </div>
+        <i class="bi bi-mortarboard fs-1 text-primary"></i>
+    </div>
+
+    {% if students %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>MSSV</th>
+                    <th>Họ và tên</th>
+                    <th>GPA</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.id }}</td>
+                    <td class="fw-semibold">{{ student.mssv }}</td>
+                    <td>{{ student.name }}</td>
+                    <td>{{ '%.2f'|format(student.gpa) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info soft-alert mb-0">
+        Chưa có dữ liệu sinh viên. Hãy mở <a href="{{ url_for('add_sample') }}">/them-mau</a> trước.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

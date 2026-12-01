@@ -1,0 +1,12 @@
+/* nạp sau Bootstrap để ghi đè */
+.card-title a {
+  color: inherit;
+}
+
+.card-title a:hover {
+  color: var(--bs-primary);
+}
+
+footer {
+  background: var(--bs-light);
+}

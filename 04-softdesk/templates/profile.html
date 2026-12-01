@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang cá nhân · SoftDesk{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-stretch">
+    <div class="col-lg-4">
+        <div class="soft-panel profile-card text-center p-4 h-100">
+            <div class="profile-avatar mx-auto mb-3">{{ session['user'][0]|upper }}</div>
+            <h1 class="h4 fw-bold mb-1">{{ session['user'] }}</h1>
+            <p class="text-secondary mb-4">Thành viên SoftDesk</p>
+            <div class="status-pill"><span></span> Tài khoản đang hoạt động</div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="soft-panel p-4 p-md-5 h-100">
+            <span class="eyebrow">Trang cá nhân</span>
+            <h2 class="h3 fw-bold mt-3">Xin chào, {{ session['user'] }} <span aria-hidden="true">👋</span></h2>
+            <p class="text-secondary">Đây là khu vực riêng tư của bạn. Mọi thứ đã sẵn sàng để bạn tiếp tục công việc.</p>
+            <div class="profile-stat mt-4">
+                <div><i class="bi bi-check2-circle"></i><span>Trạng thái</span><strong>Đã xác thực</strong></div>
+                <div><i class="bi bi-calendar3"></i><span>Gói hiện tại</span><strong>Tiêu chuẩn</strong></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Tính Chỉ Số BMI{% endblock %}
+
+{% block content %}
+    <h2>Bài 3: Tính Chỉ Số Cơ Thể (BMI)</h2>
+
+    <form action="{{ url_for('calc_bmi') }}" method="POST">
+        <p>
+            <label>Chiều cao (cm):</label><br>
+            <input type="number" step="any" name="height" value="{{ height }}" placeholder="Nhập cm, VD: 170" required>
+        </p>
+
+        <p>
+            <label>Cân nặng (kg):</label><br>
+            <input type="number" step="any" name="weight" value="{{ weight }}" placeholder="Nhập kg, VD: 65" required>
+        </p>
+
+        <p>
+            <button type="submit">Tính BMI</button>
+        </p>
+    </form>
+
+    {% if bmi is not none %}
+        <p><b>Chỉ số BMI:</b> {{ bmi }}</p>
+        <p><b>Đánh giá:</b> {{ category }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p><b>Lỗi:</b> {{ error }}</p>
+    {% endif %}
+{% endblock %}

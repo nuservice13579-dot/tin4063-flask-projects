@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Tổng quan{% endblock %}
+{% block content %}
+<h4 class="mb-3">Tổng quan</h4>
+<div class="row g-3 mb-4">
+  {% for label, val, color in [('Đầu sách', total_books, '#0f172a'), ('Đơn chờ xác nhận', pending, '#ea580c'),
+       ('Doanh thu tháng ' ~ month, revenue|vnd, '#16a34a'), ('Sắp hết hàng', low_books|length, '#dc2626')] %}
+  <div class="col-6 col-xl-3"><div class="card"><div class="card-body">
+    <div class="small text-muted">{{ label }}</div><div class="fs-3 fw-bold" style="color:{{ color }}">{{ val }}</div>
+  </div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-xl-7"><div class="card"><div class="card-body">
+    <h6>Đơn hàng mới nhất</h6>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Mã</th><th>Khách hàng</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+      {% for o in latest %}<tr><td><a href="{{ url_for('admin.order_detail', id=o.id) }}">#{{ o.id }}</a></td><td>{{ o.customer_name }}</td><td class="text-end">{{ o.total|vnd }}</td><td>{{ badge(o.status) }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted">Chưa có đơn hàng.</td></tr>{% endfor %}
+    </table>
+    <a href="{{ url_for('admin.orders') }}">Xem tất cả đơn hàng →</a>
+  </div></div></div>
+  <div class="col-xl-5">
+    <div class="card mb-3"><div class="card-body">
+      <h6>Sắp hết hàng (≤ {{ LOW_STOCK }})</h6>
+      {% for b in low_books %}<div class="d-flex justify-content-between py-1"><a href="{{ url_for('admin.book_edit', id=b.id) }}">{{ b.title }}</a><strong class="{{ 'text-danger' if b.stock == 0 else 'text-warning' }}">{{ b.stock }}</strong></div>
+      {% else %}<p class="text-muted mb-0">Không có sách nào sắp hết.</p>{% endfor %}
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h6>Doanh thu 7 ngày</h6>
+      <div class="d-flex align-items-end gap-2" style="height:110px">
+        {% for d, v in chart %}
+          <div class="flex-fill text-center" title="{{ d|dt }}: {{ v|vnd }}">
+            <div class="rounded-top" style="height:{{ [(v / chart_max * 90)|int, 3]|max }}px;background:{{ '#2563eb' if loop.last else '#93b4f5' }}"></div>
+            <div class="text-muted" style="font-size:.7rem">{{ d|dt('%d/%m') }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

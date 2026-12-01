@@ -1,0 +1,51 @@
+{% extends "admin/base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Đơn hàng #{{ order.id }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{{ url_for('admin.orders') }}">Đơn hàng</a> › #{{ order.id }}</nav>
+<h4 class="mb-3">Đơn hàng #{{ order.id }} <small class="text-muted fs-6">· {{ order.created_at|dt('%d/%m/%Y %H:%M') }}</small></h4>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3"><div class="card-body">
+      <h6>Khách hàng</h6>
+      <div><strong>{{ order.customer_name }}</strong> · {{ order.phone }}{% if order.email %} · {{ order.email }}{% endif %}</div>
+      <div>{{ order.address }}</div>
+      <div class="small text-muted">Thanh toán: {{ PAYMENTS[order.payment] }}{% if order.note %} · Ghi chú: {{ order.note }}{% endif %}</div>
+    </div></div>
+    <div class="card"><table class="table align-middle mb-0">
+      <thead><tr><th>Sách</th><th class="text-end">Đơn giá</th><th class="text-center">SL</th><th class="text-end">Thành tiền</th></tr></thead>
+      {% for it in order.items %}<tr><td>{{ it.book.title }}</td><td class="text-end">{{ it.unit_price|vnd }}</td><td class="text-center">{{ it.quantity }}</td><td class="text-end">{{ it.line_total|vnd }}</td></tr>{% endfor %}
+      <tr><td colspan="3" class="text-end">Phí giao hàng</td><td class="text-end">{{ order.shipping_fee|vnd if order.shipping_fee else 'Miễn phí' }}</td></tr>
+      <tr class="fw-bold"><td colspan="3" class="text-end">Tổng cộng</td><td class="text-end fs-5">{{ order.total|vnd }}</td></tr>
+    </table></div>
+    <div class="form-text">Đơn giá là giá tại thời điểm đặt (OrderItem.unit_price)</div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body">
+      <h6>Trạng thái</h6>
+      <div class="mb-3">{{ badge(order.status) }}</div>
+      {% if next_states %}
+      <form method="post" action="{{ url_for('admin.order_status', id=order.id) }}" class="mb-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label small">Chuyển sang</label>
+        <div class="input-group">
+          <select class="form-select" name="status">{% for s in next_states %}<option value="{{ s }}">{{ STATUS[s][0] }}</option>{% endfor %}</select>
+          <button class="btn btn-primary">Cập nhật</button>
+        </div>
+      </form>
+      {% endif %}
+      {% if can_cancel %}
+      <form method="post" action="{{ url_for('admin.order_status', id=order.id) }}" onsubmit="return confirm('Huỷ đơn #{{ order.id }} và hoàn lại tồn kho?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="cancelled">
+        <button class="btn btn-outline-danger btn-sm">Huỷ đơn</button>
+      </form>
+      {% elif not next_states %}<div class="small text-muted">Đơn đã kết thúc, không thể đổi trạng thái.</div>{% endif %}
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h6>Lịch sử</h6>
+      {% for h in order.history %}
+        <div class="small py-1">{{ h.created_at|dt('%d/%m %H:%M') }} · {{ 'Đặt hàng' if loop.first else STATUS[h.status][0] }}</div>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

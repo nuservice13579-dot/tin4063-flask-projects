@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Máy Tính Đơn Giản{% endblock %}
+
+{% block content %}
+    <h2>Bài 1: Máy Tính Đơn Giản</h2>
+
+    <form action="{{ url_for('calculator') }}" method="POST">
+        <p>
+            <label>Số a:</label><br>
+            <input type="number" step="any" name="a" value="{{ a }}" required>
+        </p>
+
+        <p>
+            <label>Phép toán (op):</label><br>
+            <input type="text" name="op" value="{{ op }}" placeholder="+, -, *, /" required>
+        </p>
+
+        <p>
+            <label>Số b:</label><br>
+            <input type="number" step="any" name="b" value="{{ b }}" required>
+        </p>
+
+        <p>
+            <button type="submit">Tính toán</button>
+        </p>
+    </form>
+
+    {% if result is not none %}
+        <p><b>Kết quả:</b> {{ a }} {{ op }} {{ b }} = {{ result }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p><b>Lỗi:</b> {{ error }}</p>
+    {% endif %}
+{% endblock %}

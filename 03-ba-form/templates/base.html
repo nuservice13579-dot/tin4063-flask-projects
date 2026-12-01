@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Trang Chủ - Danh Sách Bài Tập{% endblock %}</title>
+</head>
+<body>
+
+    <!-- Menu chuyển hướng chính -->
+    <nav>
+        <a href="{{ url_for('index') }}">Trang Chủ</a> |
+        <a href="{{ url_for('calculator') }}">1. Máy Tính Đơn Giản</a> |
+        <a href="{{ url_for('calc_grade') }}">2. Tính Điểm Học Phần</a> |
+        <a href="{{ url_for('calc_bmi') }}">3. Tính Chỉ Số BMI</a>
+    </nav>
+    <hr>
+
+    <!-- Nội dung mặc định cho Trang Chủ khi truy cập '/' -->
+    {% block content %}
+        <h2>Chào mừng đến với Danh Sách Bài Tập Flask</h2>
+        <p>Vui lòng chọn một trong các bài tập ở menu phía trên để sử dụng.</p>
+    {% endblock %}
+
+</body>
+</html>

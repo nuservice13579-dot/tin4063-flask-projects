@@ -1,0 +1,12 @@
+.card-title a {
+    color: inherit;
+}
+
+.card-title a:hover,
+.card-title a:focus-visible {
+    color: var(--bs-primary);
+}
+
+footer {
+    background: var(--bs-light);
+}

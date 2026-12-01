@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tag_badges %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+    <article>
+        <h1>{{ post.title }}</h1>
+        <p class="text-muted">
+            Tác giả <a href="{{ url_for('user_profile', username=post.author) }}">{{ post.author }}</a>
+            · {{ post.created|ngay }}
+        </p>
+        <p class="lead">{{ post.content }}</p>
+        <p>{{ tag_badges(post.tags) }}</p>
+    </article>
+{% endblock %}

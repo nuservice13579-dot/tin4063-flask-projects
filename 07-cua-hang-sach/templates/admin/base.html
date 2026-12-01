@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Nhà sách Sông Hương{% endblock %}</title>
+<link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+<link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+{% set ep = request.endpoint %}
+<div class="d-flex" style="min-height:100vh">
+  <aside class="text-white p-3 flex-shrink-0" style="width:220px;background:#1e293b">
+    <div class="fw-bold fs-5">Quản trị</div>
+    <div class="small text-white-50 mb-4">Nhà sách Sông Hương</div>
+    <nav class="nav flex-column gap-1">
+      <a class="nav-link text-white rounded {{ 'bg-primary' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-grid"></i> Tổng quan</a>
+      <a class="nav-link text-white rounded {{ 'bg-primary' if ep.startswith('admin.book') }}" href="{{ url_for('admin.books') }}"><i class="bi bi-journal-bookmark"></i> Sách</a>
+      <a class="nav-link text-white rounded {{ 'bg-primary' if ep.startswith('admin.categor') }}" href="{{ url_for('admin.categories') }}"><i class="bi bi-tags"></i> Danh mục</a>
+      <a class="nav-link text-white rounded {{ 'bg-primary' if ep.startswith('admin.order') }}" href="{{ url_for('admin.orders') }}"><i class="bi bi-receipt"></i> Đơn hàng
+        {% if pending_count %}<span class="badge rounded-pill ms-1" style="background:#ea580c">{{ pending_count }}</span>{% endif %}</a>
+      <a class="nav-link text-white-50 mt-4" href="{{ url_for('shop.book_list') }}">← Trang bán hàng</a>
+    </nav>
+  </aside>
+  <main class="flex-grow-1 p-4" style="min-width:0">
+    {% include "_flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+</body></html>

@@ -1,0 +1,20 @@
+{% macro tag_badges(tags) %}
+    {% for tag in tags %}
+        <span class="badge text-bg-secondary">{{ tag }}</span>
+    {% endfor %}
+{% endmacro %}
+
+{% macro post_card(post) %}
+    <article class="card h-100 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 card-title">
+                <a class="stretched-link text-decoration-none" href="{{ url_for('post_detail', post_id=post.id) }}">
+                    {{ post.title }}
+                </a>
+            </h2>
+            <p class="card-text text-muted small mb-2">{{ post.author }} · {{ post.created|ngay }}</p>
+            <p class="card-text">{{ post.content|truncate(90) }}</p>
+        </div>
+        <div class="card-footer bg-transparent">{{ tag_badges(post.tags) }}</div>
+    </article>
+{% endmacro %}

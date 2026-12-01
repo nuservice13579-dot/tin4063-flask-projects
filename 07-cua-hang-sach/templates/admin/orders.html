@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}{% from "_macros.html" import badge, pager %}
+{% block title %}Đơn hàng{% endblock %}
+{% block content %}
+<h4 class="mb-3">Đơn hàng</h4>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {{ 'active' if not status }}" href="{{ url_for('admin.orders', q=q) }}">Tất cả ({{ all_count }})</a></li>
+  {% for key, (label, color) in STATUS.items() %}
+  <li class="nav-item"><a class="nav-link {{ 'active' if status == key }}" href="{{ url_for('admin.orders', status=key, q=q) }}">{{ label }} ({{ counts.get(key, 0) }})</a></li>
+  {% endfor %}
+</ul>
+<form class="row g-2 mb-3" method="get">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <div class="col"><input class="form-control" name="q" value="{{ q }}" placeholder="Mã đơn, tên khách hàng, số điện thoại..."></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Tìm</button></div>
+</form>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Mã</th><th>Ngày đặt</th><th>Khách hàng</th><th>Điện thoại</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+  {% for o in page.items %}
+  <tr style="cursor:pointer" onclick="location='{{ url_for('admin.order_detail', id=o.id) }}'">
+    <td><a href="{{ url_for('admin.order_detail', id=o.id) }}">#{{ o.id }}</a></td>
+    <td>{{ o.created_at|dt }}</td><td>{{ o.customer_name }}</td><td>{{ o.phone }}</td>
+    <td class="text-end">{{ o.total|vnd }}</td><td>{{ badge(o.status) }}</td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="text-center text-muted py-4">Không có đơn hàng.</td></tr>{% endfor %}
+  <tfoot><tr class="table-light"><td colspan="6" class="fw-semibold">{{ page.total }} đơn · tổng giá trị {{ total_value|vnd }}</td></tr></tfoot>
+</table></div></div>
+<div class="d-flex justify-content-between align-items-center mt-3">
+  <small class="text-muted">Bấm vào một dòng để xem chi tiết đơn hàng</small>{{ pager(page) }}
+</div>
+{% endblock %}

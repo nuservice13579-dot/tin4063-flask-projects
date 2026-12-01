@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_card %}
+{% block title %}Tác giả {{ username }}{% endblock %}
+{% block content %}
+    <h1 class="mb-4">Bài viết của {{ username }}</h1>
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for post in posts %}
+            <div class="col">{{ post_card(post) }}</div>
+        {% else %}
+            <p class="text-muted">Chưa có bài viết.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

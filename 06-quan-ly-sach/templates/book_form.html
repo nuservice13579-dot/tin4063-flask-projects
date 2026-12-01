@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sửa' if editing else 'Thêm' }} sách{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body p-4">
+        <h4 class="mb-4">{{ 'Sửa sách' if editing else 'Thêm sách' }}</h4>
+        <form method="post" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Danh mục <span class="text-danger">*</span></label>
+            <select class="form-select" name="category_id" required>
+              <option value="">— Chọn danh mục —</option>
+              {% for c in categories %}
+                <option value="{{ c.id }}" {{ 'selected' if c.id == book.category_id }}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Tên sách <span class="text-danger">*</span></label>
+            <input class="form-control" name="title" required maxlength="200" value="{{ book.title or '' }}">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Tác giả</label>
+            <input class="form-control" name="author" maxlength="100" value="{{ book.author or '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Năm xuất bản</label>
+            <input class="form-control" type="number" name="year" min="0" max="2100" value="{{ book.year or '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Giá (₫)</label>
+            <input class="form-control" type="number" name="price" min="0" step="1000" value="{{ book.price|int if book.price else 0 }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Số lượng</label>
+            <input class="form-control" type="number" name="quantity" min="0" value="{{ book.quantity or 0 }}">
+          </div>
+          <div class="col-12 mt-4">
+            <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Lưu</button>
+            <a class="btn btn-light" href="{{ url_for('book_list', category_id=book.category_id) }}">Hủy</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
