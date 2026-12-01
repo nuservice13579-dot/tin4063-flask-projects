@@ -1,0 +1,47 @@
+HƯỚNG DẪN CHẠY PROJECT CỬA HÀNG SÁCH
+====================================
+
+Cần Python 3.11 trở lên. Lần đầu cài thư viện cần Internet.
+Mở thư mục gốc tin4063-flask-projects trong VS Code rồi mở terminal.
+Nếu terminal đang ở sẵn thư mục 07-cua-hang-sach, bỏ qua dòng chuyển thư mục.
+
+1. TỰ TẠO MÔI TRƯỜNG VÀ CHẠY TRONG POWERSHELL
+
+   Set-Location .\07-cua-hang-sach
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   python -m flask --app app run
+
+   .venv là môi trường Python riêng của project. Sau khi kích hoạt,
+   terminal thường hiện (.venv). Flask nạp ứng dụng từ app.py.
+
+2. TỰ TẠO MÔI TRƯỜNG VÀ CHẠY TRONG COMMAND PROMPT (CMD)
+
+   cd 07-cua-hang-sach
+   python -m venv .venv
+   .venv\Scripts\activate.bat
+   python -m pip install -r requirements.txt
+   python -m flask --app app run
+
+3. CHẠY KHI KHÔNG KÍCH HOẠT ĐƯỢC .VENV
+
+   Các lệnh dưới đây dùng được trong PowerShell và CMD. Chạy từ thư mục
+   07-cua-hang-sach. Tạo .venv trước nếu chưa có.
+
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m flask --app app run
+
+4. MỞ DANH SÁCH SÁCH VÀ GIỎ HÀNG
+
+   - Giữ terminal mở rồi vào http://127.0.0.1:5000/books.
+   - Chọn một cuốn còn hàng, chẳng hạn Lập trình Python cơ bản,
+     rồi bấm + Thêm vào giỏ.
+   - Bấm Giỏ hàng ở góc trên bên phải hoặc vào http://127.0.0.1:5000/cart.
+   - Dùng nút +, − hoặc Xoá để điều chỉnh giỏ. Muốn thử đặt đơn thì bấm
+     Đặt hàng, điền thông tin mẫu và xác nhận.
+
+   Nhấn Ctrl+C trong terminal để dừng Flask. Những lần sau, nếu .venv
+   đã có thư viện, chỉ cần vào thư mục project và chạy dòng lệnh Flask
+   bằng Python trong .venv.
