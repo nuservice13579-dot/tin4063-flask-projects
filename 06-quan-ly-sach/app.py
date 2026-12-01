@@ -1,4 +1,5 @@
 import os
+from math import isfinite
 from secrets import token_hex
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
@@ -139,19 +140,42 @@ def book_list():
     )
 
 
-def read_book_form(book):
-    book.title = request.form["title"].strip()
-    book.author = request.form["author"].strip()
-    book.year = request.form.get("year", type=int)
-    book.price = request.form.get("price", type=float) or 0
-    book.quantity = request.form.get("quantity", type=int) or 0
-    book.category_id = request.form.get("category_id", type=int)
-    if not book.title or not book.category_id:
+def read_book_form():
+    return {
+        "title": request.form.get("title", "").strip(),
+        "author": request.form.get("author", "").strip(),
+        "year": request.form.get("year", type=int),
+        "price": request.form.get("price", "").strip(),
+        "quantity": request.form.get("quantity", "").strip(),
+        "category_id": request.form.get("category_id", type=int),
+    }
+
+
+def fill_book(book, values):
+    if not values["title"] or not values["category_id"]:
         flash("Vui lòng nhập tên sách và chọn danh mục.", "danger")
         return False
-    if book.price < 0 or book.quantity < 0:
+
+    try:
+        price = float(values["price"] or 0)
+        quantity = int(values["quantity"] or 0)
+    except ValueError:
+        flash("Giá phải là số và số lượng phải là số nguyên.", "danger")
+        return False
+
+    if not isfinite(price):
+        flash("Giá không hợp lệ.", "danger")
+        return False
+    if price < 0 or quantity < 0:
         flash("Giá và số lượng không được âm.", "danger")
         return False
+
+    book.title = values["title"]
+    book.author = values["author"]
+    book.year = values["year"]
+    book.price = price
+    book.quantity = quantity
+    book.category_id = values["category_id"]
     return True
 
 
@@ -161,28 +185,27 @@ def book_add():
     if not categories:
         flash("Hãy tạo danh mục trước khi thêm sách.", "warning")
         return redirect(url_for("category_add"))
-    book = Book()
     if request.method == "POST":
-        if read_book_form(book):
+        form_values = read_book_form()
+        book = Book()
+        if fill_book(book, form_values):
             db.session.add(book)
             db.session.commit()
             flash("Đã thêm sách.", "success")
             return redirect(url_for("book_list", category_id=book.category_id))
     else:
-        book.category_id = request.args.get("category_id", type=int)
-    return render_template("book_form.html", book=book, categories=categories, editing=False)
+        form_values = {"category_id": request.args.get("category_id", type=int)}
+    return render_template("book_form.html", book=form_values, categories=categories, editing=False)
 
 
 @app.route("/books/<int:id>/edit", methods=["GET", "POST"])
 def book_edit(id):
     book = db.get_or_404(Book, id)
     categories = Category.query.order_by(Category.name).all()
-    if request.method == "POST":
-        if read_book_form(book):
-            db.session.commit()
-            flash("Đã cập nhật sách.", "success")
-            return redirect(url_for("book_list", category_id=book.category_id))
-        db.session.rollback()
+    if request.method == "POST" and fill_book(book, read_book_form()):
+        db.session.commit()
+        flash("Đã cập nhật sách.", "success")
+        return redirect(url_for("book_list", category_id=book.category_id))
     return render_template("book_form.html", book=book, categories=categories, editing=True)
 
 

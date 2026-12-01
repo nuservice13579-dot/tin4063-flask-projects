@@ -19,7 +19,7 @@ def calculator():
     if request.method == 'POST':
         a = request.form.get('a', '')
         b = request.form.get('b', '')
-        op = request.form.get('op', '+')
+        op = request.form.get('op', '+').strip()
 
         try:
             num1 = float(a)
@@ -36,6 +36,8 @@ def calculator():
                     error = "Không thể chia cho 0!"
                 else:
                     result = num1 / num2
+            else:
+                error = "Phép toán không hợp lệ. Hãy dùng +, -, * hoặc /."
 
             if result is not None and result.is_integer():
                 result = int(result)

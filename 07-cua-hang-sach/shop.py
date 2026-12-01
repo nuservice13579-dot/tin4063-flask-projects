@@ -19,17 +19,36 @@ def cart_dict():
     return dict(session.get("cart", {}))
 
 
+def increase_cart_quantity(cart, book, quantity):
+    key = str(book.id)
+    new_quantity = int(cart.get(key, 0)) + quantity
+    if quantity < 1 or new_quantity > book.stock:
+        return False
+    cart[key] = new_quantity
+    return True
+
+
 def cart_lines():
     """Giá luôn lấy mới từ CSDL; session chỉ lưu {book_id: số lượng}."""
     cart = cart_dict()
     if not cart:
         return []
-    books = {b.id: b for b in Book.query.filter(Book.id.in_([int(k) for k in cart])).all()}
-    valid = {k: v for k, v in cart.items() if int(k) in books}
-    if len(valid) != len(cart):          # sách đã bị xoá khỏi CSDL
-        session["cart"] = valid
-    return [{"book": books[int(k)], "qty": q, "total": books[int(k)].price * q}
-            for k, q in valid.items()]
+    book_ids = [int(key) for key in cart]
+    books = Book.query.filter(Book.id.in_(book_ids)).all()
+    books_by_id = {book.id: book for book in books}
+
+    lines = []
+    valid_cart = {}
+    for key, quantity in cart.items():
+        book_id = int(key)
+        book = books_by_id.get(book_id)
+        if book is not None:
+            valid_cart[key] = quantity
+            lines.append({"book": book, "qty": quantity, "total": book.price * quantity})
+
+    if len(valid_cart) != len(cart):  # Bỏ sách đã bị xoá khỏi CSDL.
+        session["cart"] = valid_cart
+    return lines
 
 
 def shipping_fee(subtotal):
@@ -60,9 +79,7 @@ def book_list():
 def add_one(id):
     book = db.get_or_404(Book, id)
     cart = cart_dict()
-    have = cart.get(str(id), 0)
-    if book.stock - have >= 1:
-        cart[str(id)] = have + 1
+    if increase_cart_quantity(cart, book, 1):
         session["cart"] = cart
         flash(f"Đã thêm 1 × {book.title} vào giỏ hàng.", "success")
     else:
@@ -74,16 +91,14 @@ def add_one(id):
 @shop_bp.route("/books/<int:id>", methods=["GET", "POST"])
 def book_detail(id):
     book = db.get_or_404(Book, id)
-    have = int(session.get("cart", {}).get(str(id), 0))
+    cart = cart_dict()
+    have = int(cart.get(str(id), 0))
     room = book.stock - have                       # còn có thể thêm
     form = AddToCartForm()
     if request.method == "POST":
-        qty = form.quantity.data if form.validate() else None
-        if qty is not None and 1 <= qty <= room:
-            cart = cart_dict()
-            cart[str(id)] = have + qty
+        if form.validate() and increase_cart_quantity(cart, book, form.quantity.data):
             session["cart"] = cart
-            flash(f"Đã thêm {qty} × {book.title} vào giỏ hàng.", "success")
+            flash(f"Đã thêm {form.quantity.data} × {book.title} vào giỏ hàng.", "success")
         else:
             flash(f"Số lượng không hợp lệ (từ 1 đến {max(room, 0)}).", "danger")
         return redirect(url_for("shop.book_detail", id=id))
@@ -94,7 +109,8 @@ def book_detail(id):
 @shop_bp.route("/cart")
 def cart():
     lines = cart_lines()
-    return render_template("shop/cart.html", lines=lines, total=sum(l["total"] for l in lines))
+    total = sum(line["total"] for line in lines)
+    return render_template("shop/cart.html", lines=lines, total=total)
 
 
 @shop_bp.post("/cart/<int:id>/<action>")
@@ -104,11 +120,9 @@ def cart_update(id, action):
     cart = cart_dict()
     key = str(id)
     if key in cart:
-        book = db.session.get(Book, id)
         if action == "inc":
-            if book and cart[key] + 1 <= book.stock:
-                cart[key] += 1
-            else:
+            book = db.session.get(Book, id)
+            if book is None or not increase_cart_quantity(cart, book, 1):
                 flash("Đã đạt số lượng tối đa trong kho.", "warning")
         elif action == "dec":
             cart[key] -= 1

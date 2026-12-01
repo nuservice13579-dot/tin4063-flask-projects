@@ -13,7 +13,6 @@ app.secret_key = os.environ.get("SECRET_KEY") or token_hex(32)
 app.permanent_session_lifetime = timedelta(days=7)
 
 USERS = {}
-USER_EMAILS = {}
 
 
 class RegistrationForm(FlaskForm):
@@ -73,7 +72,6 @@ def register():
     form = RegistrationForm()
     if form.validate_on_submit():
         USERS[form.username.data] = generate_password_hash(form.password.data)
-        USER_EMAILS[form.username.data] = form.email.data
         flash("Đăng ký thành công. Bạn có thể đăng nhập ngay.", "success")
         return redirect(url_for('login'))
 

@@ -27,7 +27,6 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///qlsv.db'
 db.init_app(app)
 
 USERS = {}
-USER_EMAILS = {}
 
 
 class Student(db.Model):
@@ -173,7 +172,6 @@ def register():
     form = RegistrationForm()
     if form.validate_on_submit():
         USERS[form.username.data] = generate_password_hash(form.password.data)
-        USER_EMAILS[form.username.data] = form.email.data
         flash("Đăng ký thành công. Bạn có thể đăng nhập ngay.", "success")
         return redirect(url_for('login'))
 
